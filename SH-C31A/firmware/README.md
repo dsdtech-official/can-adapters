@@ -4,8 +4,7 @@
 
 ## What this board ships with
 
-**Our own gs_usb build.** The current release is **`v1.5`** — see **[Download](#download)**
-below and **[What changed in v1.5](#what-changed-in-v15)**.
+**Our own gs_usb build.** The latest SH-C31A download is **[v1.5.1](#download)**.
 
 **Current production SH-C31A units ship with v1.5.** Earlier units and stock already
 in distribution may carry v1.4 or the original upstream canable2 build. Check the
@@ -144,34 +143,27 @@ Look at the name the adapter reports over USB: Device Manager on Windows, under
 |---|---|
 | **v1.5** | **`SH-C31x`**, made by **`DSD TECH`**, device revision **`0x0215`** — Windows shows `REV_0215` in the hardware ID |
 | **v1.4** | **`SH-C31x`**, made by **`DSD TECH`**, device revision `0x0200` |
-| Anything else | an earlier build |
 
-The device revision is `bcdDevice` in the USB descriptor (`lsusb -v` on Linux). From `v1.5`
-on it carries the version: `0x15` in the low byte is 1.5. After updating, Windows sets the
-adapter up once more because of the new revision — that is expected.
+The device revision is `bcdDevice` in the USB descriptor (`lsusb -v` on Linux). The values
+above identify the listed builds. After updating, Windows may set up the adapter again.
 
 ## Download
 
-**[SH-C31A firmware v1.5](https://github.com/dsdtech-official/can-adapters/releases/tag/SH-C31A/fw-v1.5)** — the current release.
+**[SH-C31A firmware v1.5.1](https://github.com/dsdtech-official/can-adapters/releases/tag/SH-C31A/fw-v1.5.1)**
 
-| File | |
+This update improves CAN FD compatibility.
+
+| Format | Download |
 |---|---|
-| [`SH-C31A_canable2_v1.5.dfu`](https://github.com/dsdtech-official/can-adapters/releases/download/SH-C31A/fw-v1.5/SH-C31A_canable2_v1.5.dfu) | **Start here.** DfuSe format, for `dfu-util` or ST tools |
-| [`SH-C31A_canable2_v1.5.bin`](https://github.com/dsdtech-official/can-adapters/releases/download/SH-C31A/fw-v1.5/SH-C31A_canable2_v1.5.bin) | Raw image, flashed at `0x08000000` |
-| [`SH-C31A_canable2_v1.5.hex`](https://github.com/dsdtech-official/can-adapters/releases/download/SH-C31A/fw-v1.5/SH-C31A_canable2_v1.5.hex) | Intel HEX |
-| [`SHA256SUMS.txt`](https://github.com/dsdtech-official/can-adapters/releases/download/SH-C31A/fw-v1.5/SHA256SUMS.txt) | Checksums for the three above |
-| [`THIRD-PARTY-NOTICES.md`](https://github.com/dsdtech-official/can-adapters/releases/download/SH-C31A/fw-v1.5/THIRD-PARTY-NOTICES.md) | The licence notice. **Carry it with the images if you mirror them** |
+| DFU | [SH-C31A_canable2_v1.5.1.dfu](https://github.com/dsdtech-official/can-adapters/releases/download/SH-C31A/fw-v1.5.1/SH-C31A_canable2_v1.5.1.dfu) |
+| BIN | [SH-C31A_canable2_v1.5.1.bin](https://github.com/dsdtech-official/can-adapters/releases/download/SH-C31A/fw-v1.5.1/SH-C31A_canable2_v1.5.1.bin) |
+| HEX | [SH-C31A_canable2_v1.5.1.hex](https://github.com/dsdtech-official/can-adapters/releases/download/SH-C31A/fw-v1.5.1/SH-C31A_canable2_v1.5.1.hex) |
 
-The previous build stays available: **[SH-C31A firmware v1.4](https://github.com/dsdtech-official/can-adapters/releases/tag/SH-C31A/fw-v1.4)**.
+[SHA-256 checksums](https://github.com/dsdtech-official/can-adapters/releases/download/SH-C31A/fw-v1.5.1/SHA256SUMS.txt) ·
+[Third-party notices](https://github.com/dsdtech-official/can-adapters/releases/download/SH-C31A/fw-v1.5.1/THIRD-PARTY-NOTICES.md)
 
-Check what you downloaded before flashing it:
-
-```bash
-sha256sum -c SHA256SUMS.txt
-```
-
-Images are not kept in this folder. Binaries cannot be removed from git history
-afterwards, and a release ties an image to a version you can quote in a support request.
+Previous releases: [v1.5](https://github.com/dsdtech-official/can-adapters/releases/tag/SH-C31A/fw-v1.5) ·
+[v1.4](https://github.com/dsdtech-official/can-adapters/releases/tag/SH-C31A/fw-v1.4).
 
 ## Other firmware you can run instead
 
@@ -182,6 +174,8 @@ is required: → [`docs/other-firmware.md`](../../docs/other-firmware.md)
 
 ## Flashing
 
+The steps below cover installing **v1.5**. If you are looking for v1.5.1, see [Download](#download).
+
 **First firmware update?** Follow the illustrated
 [Windows upgrade guide for SH-C31A and SH-C31G](../../docs/firmware-update-sh-c31a-sh-c31g.md)
 for BOOT positions, x64/ARM64 driver steps and the verified dfu-util write/readback path.
@@ -191,7 +185,7 @@ Over USB DFU, to the STM32 system bootloader (`0483:DF11`). A USB cable and
 
 > Reflashing is not required for normal use.
 
-**From `v1.5` (and to any later build):**
+**Starting from `v1.5`:**
 
 1. Unlock the bootloader: `dfu-util -e -d 1d50:606f`. It returns at once — that is normal.
 2. Unplug, set the BOOT switch, plug back in. The adapter appears as `0483:DF11`.

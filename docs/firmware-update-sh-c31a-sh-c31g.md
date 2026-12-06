@@ -13,8 +13,8 @@ canable2 build or DSD TECH v1.4 gs_usb firmware, upgrading to **DSD TECH v1.5** 
 **dfu-util 0.11**. Both models use the same firmware file, whose name starts
 with `SH-C31A`. This does not mean an SH-C31G needs a different download.
 
-DSD TECH v1.5 is the latest DSD TECH build at the time of this guide. If your
-adapter already runs v1.5, there is no newer DSD TECH version to install here.
+This guide installs v1.5. For other releases for SH-C31A, see
+[SH-C31A firmware downloads](../SH-C31A/firmware/#download).
 The final appendix explains how to unlock an adapter already on v1.5 before
 changing to a different firmware, such as ElmueSoft Slcan 2.5.
 
@@ -72,7 +72,7 @@ See [Microsoft's explanation of Windows on Arm emulation](https://learn.microsof
 
 | What you see | Meaning | Upgrade path |
 |---|---|---|
-| `VID_1D50&PID_606F`, DSD TECH / `SH-C31x`, `REV_0215` | Our v1.5 | No newer DSD TECH build here; stop the normal upgrade flow. For a deliberate firmware change, see the final appendix |
+| `VID_1D50&PID_606F`, DSD TECH / `SH-C31x`, `REV_0215` | Our v1.5 | The main steps install v1.5. For a firmware change, see the final appendix |
 | `VID_1D50&PID_606F`, DSD TECH / `SH-C31x`, `REV_0200` | Our v1.4 | Use step 5A |
 | Confirmed original upstream firmware | Older supported starting point | Use step 5A |
 | `VID_0483&PID_DF11` | STM32 ROM bootloader / DFU mode | Application version cannot be identified in this mode; see troubleshooting |
@@ -463,8 +463,7 @@ SH-C31A/SH-C31G upgrade test on a particular Windows machine.
 ## Appendix: starting from v1.5 to change to another firmware
 
 **Optional — read this only when deliberately changing an adapter already
-running DSD TECH v1.5.** v1.5 is currently the latest DSD TECH firmware; it does
-not need an ordinary version upgrade using this guide. This section prepares
+running DSD TECH v1.5.** This section prepares
 ROM DFU access before a different firmware, for example ElmueSoft Slcan 2.5.
 It does not provide a new untested third-party write command.
 
