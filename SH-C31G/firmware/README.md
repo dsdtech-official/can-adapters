@@ -5,9 +5,7 @@
 ## Same firmware as the SH-C31A
 
 **The SH-C31G uses the same firmware image as the
-[SH-C31A](../../SH-C31A/firmware/).** The current release is **v1.5**; existing
-SH-C31G units may still have v1.4 or an earlier build. We recommend that owners
-check their firmware and [update to v1.5](#download).
+[SH-C31A](../../SH-C31A/firmware/).** We recommend **[v1.5.1](#download)**.
 
 That page is the full story — measured bit rates, how the host behaves under load, how to
 flash, licensing. Everything below is the short form.
@@ -31,10 +29,9 @@ three limitations worth knowing about, and one of them matters on a live bus:
 - ⚠️ **Its echoes are not trustworthy**: ten frames pushed while the channel was closed
   produced ten echoes and zero frames on the wire.
 
-⭐ **We recommend updating to v1.5**, including from v1.4. It changes how the BOOT switch
-is used for future updates; read [Flashing](#flashing) before starting. The original
-upstream build and v1.4 also differ in what happens to queued frames when you close the
-channel: v1.4 does **not** discard them. Drain before you close.
+Use [Flashing](#flashing) to select the steps for the firmware already on your
+adapter. The original upstream build and v1.4 also differ in what happens to
+queued frames when you close the channel: v1.4 does **not** discard them. Drain before you close.
 
 ## CAN FD works out of the box
 
@@ -56,24 +53,21 @@ SH-C31G itself is CAN FD with the isolation in circuit, including an extended so
 publish a sweep taken on this board when we have one.
 
 **To check which build you have**, inspect the USB product string and device revision —
-Device Manager on Windows, or `lsusb -v` on Linux. Both v1.4 and v1.5 report
-**`SH-C31x`** by **`DSD TECH`**; the revision distinguishes them. See the
+Device Manager on Windows, or `lsusb -v` on Linux. DSD TECH v1.4, v1.5 and v1.5.1
+report **`SH-C31x`** by **`DSD TECH`**. Match the revision against the
 [version table on the SH-C31A firmware page](../../SH-C31A/firmware/#which-firmware-do-i-have).
 
 ## Download
 
-**[SH-C31A firmware v1.5](https://github.com/dsdtech-official/can-adapters/releases/tag/SH-C31A/fw-v1.5)**
-— the current shared image for SH-C31A and SH-C31G. The release retains the SH-C31A
-tag name because both models use one build. The
-[v1.4 release](https://github.com/dsdtech-official/can-adapters/releases/tag/SH-C31A/fw-v1.4)
-remains available for reference. We have tested v1.5 on an SH-C31G. The detailed
-per-rate measurements cited above were made on an SH-C31A.
+**[Shared firmware v1.5.1](https://github.com/dsdtech-official/can-adapters/releases/tag/SH-C31A/fw-v1.5.1)**
+improves CAN FD compatibility. The Release includes BIN, DFU, HEX and
+`SHA256SUMS.txt`. The Release and filenames use `SH-C31A` for the shared build.
 
-Check what you downloaded before flashing it:
+Previous releases: [v1.5](https://github.com/dsdtech-official/can-adapters/releases/tag/SH-C31A/fw-v1.5) ·
+[v1.4](https://github.com/dsdtech-official/can-adapters/releases/tag/SH-C31A/fw-v1.4).
 
-```bash
-sha256sum -c SHA256SUMS.txt
-```
+Before flashing, compare the SHA-256 of the file you downloaded with its
+entry in `SHA256SUMS.txt`.
 
 ## Other firmware you can run instead
 
@@ -84,15 +78,11 @@ is required: → [`docs/other-firmware.md`](../../docs/other-firmware.md)
 
 ## Flashing
 
-**First firmware update?** Follow the illustrated
-[Windows upgrade guide for SH-C31A and SH-C31G](../../docs/firmware-update-sh-c31a-sh-c31g.md)
-for BOOT positions, x64/ARM64 driver steps and the verified dfu-util write/readback path.
-
-Over USB DFU, to the STM32 system bootloader (`0483:DF11`). Follow the
-[SH-C31A flashing steps](../../SH-C31A/firmware/#flashing) with the shared v1.5 image.
-If the adapter already runs v1.5, first unlock BOOT0 while the firmware is running;
-then unplug, set the BOOT switch and reconnect. The switch alone no longer enters DFU
-from v1.5. From v1.4 or the original upstream build, the unlock step is not required.
+- **Already running v1.5:** Follow the
+  [Windows steps to upgrade to v1.5.1](../../docs/firmware-update-sh-c31a-sh-c31g.md#upgrade-from-v15-to-v151).
+- **Running v1.4 or the original upstream build:** Follow the
+  [Windows upgrade guide](../../docs/firmware-update-sh-c31a-sh-c31g.md) to install v1.5,
+  then follow the v1.5.1 steps.
 
 > Reflashing is not required for normal use.
 

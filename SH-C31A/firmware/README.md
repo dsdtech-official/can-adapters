@@ -4,7 +4,7 @@
 
 ## What this board ships with
 
-**Our own gs_usb build.** The latest SH-C31A download is **[v1.5.1](#download)**.
+**Our own gs_usb build.** We recommend **[v1.5.1](#download)** for SH-C31A and SH-C31G.
 
 **Current production SH-C31A units ship with v1.5.** Earlier units and stock already
 in distribution may carry v1.4 or the original upstream canable2 build. Check the
@@ -141,6 +141,7 @@ Look at the name the adapter reports over USB: Device Manager on Windows, under
 
 | | |
 |---|---|
+| **v1.5.1** | **`SH-C31x`**, made by **`DSD TECH`**, device revision **`0x0217`** — Windows shows `REV_0217` in the hardware ID |
 | **v1.5** | **`SH-C31x`**, made by **`DSD TECH`**, device revision **`0x0215`** — Windows shows `REV_0215` in the hardware ID |
 | **v1.4** | **`SH-C31x`**, made by **`DSD TECH`**, device revision `0x0200` |
 
@@ -151,7 +152,7 @@ above identify the listed builds. After updating, Windows may set up the adapter
 
 **[SH-C31A firmware v1.5.1](https://github.com/dsdtech-official/can-adapters/releases/tag/SH-C31A/fw-v1.5.1)**
 
-This update improves CAN FD compatibility.
+This shared firmware for SH-C31A and SH-C31G improves CAN FD compatibility.
 
 | Format | Download |
 |---|---|
@@ -174,7 +175,9 @@ is required: → [`docs/other-firmware.md`](../../docs/other-firmware.md)
 
 ## Flashing
 
-The steps below cover installing **v1.5**. If you are looking for v1.5.1, see [Download](#download).
+Already running **v1.5**? Follow the
+[Windows steps to upgrade to v1.5.1](../../docs/firmware-update-sh-c31a-sh-c31g.md#upgrade-from-v15-to-v151).
+The steps below cover installing **v1.5**.
 
 **First firmware update?** Follow the illustrated
 [Windows upgrade guide for SH-C31A and SH-C31G](../../docs/firmware-update-sh-c31a-sh-c31g.md)

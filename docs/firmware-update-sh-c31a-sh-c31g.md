@@ -2,23 +2,14 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Updating SH-C31A and SH-C31G firmware on Windows
 
-> **Review draft.** The steps below have been checked against our existing
-> firmware instructions, the product owner's confirmations and supplied images.
-> A complete clean-Windows walkthrough has not been newly tested for this guide.
-> See [Validation limits](#validation-limits) for outstanding items. If you
-> cannot identify your switch, device or expected result, stop and ask for help.
+This guide covers **SH-C31A and SH-C31G** over USB with **dfu-util 0.11**.
+Both models use the same firmware files, whose names start with `SH-C31A`.
 
-This guide covers **SH-C31A and SH-C31G** using the original upstream
-canable2 build or DSD TECH v1.4 gs_usb firmware, upgrading to **DSD TECH v1.5** over USB with
-**dfu-util 0.11**. Both models use the same firmware file, whose name starts
-with `SH-C31A`. This does not mean an SH-C31G needs a different download.
+- **Original upstream canable2 build or DSD TECH v1.4:** Start at
+  [step 1](#1-check-your-computer-and-your-current-firmware) and follow steps 1–7 to install **v1.5**.
+- **DSD TECH v1.5:** Follow [Upgrade from v1.5 to v1.5.1](#upgrade-from-v15-to-v151).
 
-This guide installs v1.5. For other releases for SH-C31A, see
-[SH-C31A firmware downloads](../SH-C31A/firmware/#download).
-The final appendix explains how to unlock an adapter already on v1.5 before
-changing to a different firmware, such as ElmueSoft Slcan 2.5.
-
-The main upgrade procedure does not cover SH-C31B, SH-C30-series adapters,
+These upgrade procedures do not cover SH-C31B, SH-C30-series adapters,
 SH-C32A, or changing from
 ElmueSoft or other third-party firmware. If Windows shows a COM port, or the
 installed firmware is unknown, do not select a procedure from the table below
@@ -41,9 +32,6 @@ based only on the enclosure or circuit-board marking.
 - A USB device driver and a USB application are different things. Installing or
   starting dfu-util does not by itself bind the correct driver to the device.
 
-Already running v1.5? You normally do not need to flash it again. Installing
-the firmware again is not necessary just to use CAN FD on our v1.4/v1.5 builds.
-
 ## 1. Check your computer and your current firmware
 
 ### Computer
@@ -51,7 +39,7 @@ the firmware again is not necessary just to use CAN FD on our v1.4/v1.5 builds.
 Open **Settings → System → About** and record the Windows version and
 **System type**. Identify whether the processor is x64 or ARM64.
 
-| Computer | Tool path in this draft | Validation boundary |
+| Computer | Tool and driver | Validation boundary |
 |---|---|---|
 | Windows x64 | `win64` dfu-util executable and its accompanying DLL; use normal Windows device recognition, no manual binding step | Recognition confirmed by product owner; full guide walkthrough pending |
 | Windows 11 ARM64 | The same x64 executable under Windows emulation, with its accompanying x64 DLL; manual WinUSB binding only in ROM DFU, no Zadig | Manual selection of the built-in WinUsb Device is owner-confirmed; exact Windows build and full walkthrough transcript pending |
@@ -72,7 +60,8 @@ See [Microsoft's explanation of Windows on Arm emulation](https://learn.microsof
 
 | What you see | Meaning | Upgrade path |
 |---|---|---|
-| `VID_1D50&PID_606F`, DSD TECH / `SH-C31x`, `REV_0215` | Our v1.5 | The main steps install v1.5. For a firmware change, see the final appendix |
+| `VID_1D50&PID_606F`, DSD TECH / `SH-C31x`, `REV_0217` | Our v1.5.1 | Already running v1.5.1 |
+| `VID_1D50&PID_606F`, DSD TECH / `SH-C31x`, `REV_0215` | Our v1.5 | [Upgrade from v1.5 to v1.5.1](#upgrade-from-v15-to-v151) |
 | `VID_1D50&PID_606F`, DSD TECH / `SH-C31x`, `REV_0200` | Our v1.4 | Use step 5A |
 | Confirmed original upstream firmware | Older supported starting point | Use step 5A |
 | `VID_0483&PID_DF11` | STM32 ROM bootloader / DFU mode | Application version cannot be identified in this mode; see troubleshooting |
@@ -106,6 +95,9 @@ are in this folder. A working version command proves only that the tool can
 start; it does not test the USB driver or the adapter.
 
 ## 3. Download the firmware and check the file
+
+This step is for the older-firmware path that installs v1.5. If the adapter
+already runs v1.5, use the [v1.5.1 upgrade section](#upgrade-from-v15-to-v151).
 
 Download these three files into the same `SH-C31-update` folder:
 
@@ -161,8 +153,8 @@ before-binding screen. Use the dedicated ARM64 images in section 5C.
 
 **On v1.5 this switch setting alone is insufficient:** first unlock while the
 firmware is running, then disconnect USB, move the lever and reconnect as in
-the final appendix. From v1.4 or the confirmed original upstream build,
-follow the main upgrade procedure in step 5A.
+the [v1.5.1 upgrade section](#upgrade-from-v15-to-v151).
+From v1.4 or the confirmed original upstream build, follow step 5A.
 The photograph's “Move down” note does not remove the unlock requirement.
 
 ### SH-C31G: DFU switch position
@@ -176,9 +168,8 @@ other lever as part of this operation. The picture also contains a general
 Windows **STM Device in DFU Mode** example; the dedicated ARM64 screenshots
 below show its separate driver states.
 
-The downward DFU direction is product-owner-confirmed for both model pictures.
-An adapter already running v1.5 still needs the unlock described in the final
-appendix before a future firmware change; moving the switch alone is not enough.
+An adapter already running v1.5 still needs the
+[unlock step](#unlock-v15-and-enter-rom-dfu) before the switch can select DFU.
 
 For **both models, in the orientations shown above**, BOOT **down** selects
 DFU and BOOT **up** (the opposite direction) is the **normal running position**.
@@ -188,8 +179,8 @@ up after writing, before reconnecting USB for normal operation.
 ## 5. Enter DFU mode
 
 **Main path: our v1.4 or a confirmed original upstream build → v1.5.**
-If step 1 identified v1.5, stop this normal upgrade path; see the final appendix
-only if you deliberately intend to change firmware.
+If step 1 identified v1.5, use the
+[v1.5.1 upgrade section](#upgrade-from-v15-to-v151) instead of step 5A.
 
 ### 5A. Starting from our v1.4 or a confirmed original upstream build
 
@@ -202,7 +193,8 @@ only if you deliberately intend to change firmware.
 
 In Device Manager, locate the adapter and inspect **Properties → Details →
 Hardware Ids**. Confirm **`VID_0483&PID_DF11`**. The running application's
-`1D50:606F` ID is not ROM DFU; if it remains, recheck step 5A; for an adapter already on v1.5, use the final appendix.
+`1D50:606F` ID is not ROM DFU. If it remains, recheck step 5A for older
+firmware or the [unlock step](#unlock-v15-and-enter-rom-dfu) for v1.5.
 
 - **Windows x64:** Windows recognizes ROM DFU normally in the product owner's
   tested setup. No manual binding is required; skip 5C and continue to **5D**.
@@ -246,7 +238,8 @@ x64 users skip this subsection.
    before-binding state; a name alone is not enough to identify the device.
 2. Right-click that device → **Properties → Details → Hardware Ids**.
    Confirm **`VID_0483&PID_DF11`**. If it shows `1D50:606F`, it is still
-   running the application: return to step 5A, or the final appendix for v1.5, instead of changing its driver.
+   running the application. Return to step 5A for older firmware or the
+   [unlock step](#unlock-v15-and-enter-rom-dfu) for v1.5.
 3. Close Properties. Right-click the confirmed DFU device → **Update driver**.
 4. Choose **Browse my computer for drivers**, then **Let me pick from a list
    of available drivers on my computer**. These choices select a driver
@@ -393,6 +386,102 @@ If the adapter stays in DFU after the switch is returned and USB is reconnected,
 stop and request help. Do not add undocumented `leave`, erase, protection or
 Option Bytes commands to make it boot.
 
+## Upgrade from v1.5 to v1.5.1
+
+Use this path if Device Manager shows `VID_1D50&PID_606F`, product
+`SH-C31x` and `REV_0215` while the adapter is running.
+
+### Download and check the v1.5.1 BIN
+
+Follow [step 2](#2-download-and-prepare-dfu-util) to prepare dfu-util 0.11.
+From the [v1.5.1 Release assets](https://github.com/dsdtech-official/can-adapters/releases/tag/SH-C31A/fw-v1.5.1),
+download `SH-C31A_canable2_v1.5.1.bin` and its `SHA256SUMS.txt`. Put both
+beside `dfu-util.exe` and its matching `libusb-1.0.dll`. If you previously
+downloaded v1.5, use a separate working folder with the v1.5.1 files and a
+copy of the two tool files. Open PowerShell in that folder.
+
+```powershell
+Get-FileHash -LiteralPath .\SH-C31A_canable2_v1.5.1.bin -Algorithm SHA256
+Get-Content -LiteralPath .\SHA256SUMS.txt
+```
+
+Compare the hash with the line for `SH-C31A_canable2_v1.5.1.bin`. If the line
+is missing or the hash differs, stop and download the v1.5.1 files again.
+
+### Unlock v1.5 and enter ROM DFU
+
+1. Leave BOOT in the normal running position and keep the adapter powered.
+   Close CAN applications and programming tools. Disconnect all other CAN
+   adapters and STM32 DFU devices.
+2. List the running adapter's DFU interface:
+
+   ```powershell
+   .\dfu-util.exe -l -d 1d50:606f
+   ```
+
+   Confirm that the intended adapter has an accessible runtime DFU interface
+   before sending the unlock request:
+
+   ```powershell
+   .\dfu-util.exe -e -d 1d50:606f
+   ```
+
+   The request returns immediately. The device can still show `1D50:606F`
+   until the next step. If either command fails, stop and keep the full output.
+3. Unplug USB, move BOOT to the [illustrated DFU position](#4-identify-the-boot-switch-before-disconnecting-anything),
+   then reconnect USB. The unlock applies to the next power-up. If you power
+   up in the normal position, repeat the unlock before trying DFU again.
+
+### Check the ROM DFU target
+
+Follow [step 5B](#5b-confirm-rom-dfu-in-windows-and-choose-the-driver-route)
+to confirm `VID_0483&PID_DF11` and select the Windows driver route. Keep a
+working DFU driver. If Windows 11 ARM64 sees the ROM DFU device but dfu-util
+cannot open it, close other tools first. Apply the
+[built-in WinUsb Device steps](#5c-windows-arm64-bind-the-rom-dfu-driver) only
+to the ROM DFU device if needed. On Windows x64, use normal device recognition.
+
+```powershell
+.\dfu-util.exe -l -d 0483:df11
+```
+
+Proceed only when the intended adapter is the sole DFU device and dfu-util
+lists `alt=0` for **Internal Flash** starting at `0x08000000`. A single device
+can list several alternate settings. Use the internal flash target only.
+
+### Write v1.5.1
+
+```powershell
+.\dfu-util.exe -d 0483:df11 -a 0 -s 0x08000000 -D .\SH-C31A_canable2_v1.5.1.bin
+```
+
+Keep USB connected until the write completes. Look for `Download done.` and
+`File downloaded successfully`. This command takes the raw v1.5.1 BIN file.
+
+For an independent check, stay in DFU and read back **21,876 bytes** into a new
+file. Choose a different output name if the example file already exists.
+
+```powershell
+.\dfu-util.exe -d 0483:df11 -a 0 -s 0x08000000:21876 -U .\SH-C31A-v1.5.1-readback.bin
+Get-FileHash -LiteralPath .\SH-C31A-v1.5.1-readback.bin -Algorithm SHA256
+```
+
+The readback hash must match the verified v1.5.1 BIN. If the write fails or
+the hashes differ, stop and keep the command output for troubleshooting.
+
+### Return to normal operation and confirm v1.5.1
+
+1. Unplug USB, return BOOT to the normal running position and reconnect USB.
+2. Wait for Windows to finish setting up the adapter. In Device Manager,
+   confirm `VID_1D50&PID_606F`, product `SH-C31x` and **`REV_0217`**. If
+   Windows still shows `0483:DF11`, check the BOOT position and power-cycle
+   once in the normal position. If it stays in DFU, keep the hardware ID
+   and command output for support.
+3. After Windows enumerates the adapter, keep the CAN channel closed for at
+   least **3 seconds** so the firmware can restore its normal BOOT lock.
+   Then open your CAN application and check that it can open the adapter.
+   Future upgrades also require a runtime unlock before moving BOOT to DFU.
+
 ## If something does not match
 
 | Symptom | Check / next step |
@@ -402,10 +491,10 @@ Option Bytes commands to make it boot.
 | Firmware file not found | Check the actual filename and extension; look for duplicate-download suffixes such as `(1)`. Do not substitute another model's file. |
 | Hash mismatch | Stop, download again from the official Release and recheck. |
 | Unlock cannot open the device | Close CAN applications; inspect the normal device's runtime interface/driver. Save the error; do not blindly replace its driver. |
-| BOOT switch alone does nothing on v1.5 | For a deliberate change from v1.5, use the final appendix: unlock in normal operation, then disconnect, set BOOT and reconnect. |
+| BOOT switch alone does nothing on v1.5 | [Unlock while v1.5 is running](#unlock-v15-and-enter-rom-dfu), then disconnect USB, set BOOT to DFU and reconnect. |
 | Windows sees DFU, dfu-util cannot open it | First disconnect other tools, especially a Connected CubeProgrammer; our LIBUSB_ERROR_ACCESS disappeared after releasing that connection. Then check ID and section 5C on ARM64 if still needed. Do not replace a working driver blindly. |
 | Several devices match | Disconnect other adapters/DFU devices, then list again. Do not guess which one will be programmed. |
-| Already in DFU at the start | Confirm the physical model and ID. If an intentional update was interrupted and this device's internal flash is accessible, resume at 5B, follow the architecture-specific driver route, and recheck the downloaded hash before writing. If its identity/history is uncertain, ask for help. |
+| Already in DFU at the start | Confirm the physical device and the intended version. If an update was interrupted, resume at [step 5B](#5b-confirm-rom-dfu-in-windows-and-choose-the-driver-route) for v1.5 or [Check the ROM DFU target](#check-the-rom-dfu-target) for v1.5.1. Recheck the downloaded hash before writing. If the device or intended version is uncertain, ask for help. |
 | Write fails or USB disconnects | Retain output. A fresh DFU listing is required before retrying. Recovery is not guaranteed merely because the bootloader is in ROM; do not improvise erase/Option Bytes commands. |
 | Flashing completes but normal application does not return | Check the normal switch position and replug once; record the resulting ID and ask for help if it remains DFU. |
 | Application cannot find the updated adapter | Check revision and driver/interface details. Do not repeatedly reflash as a driver troubleshooting step. |
@@ -448,6 +537,10 @@ It did not test the complete older-build upgrade, v1.5 unlock, subsequent
 normal startup, SH-C31G, clean Windows x64, or CAN communication. No driver
 change, Option Bytes write, recovery interruption or new CAN test was done. Windows 10 ARM64 and Windows x86 remain
 outside the selected tool route; no native ARM64 dfu-util package is selected.
+
+The v1.5.1 path draws on the existing v1.5 unlock check, v1.5.1 ROM DFU and
+startup checks, and a v1.5.1 flash readback. A complete `REV_0215` to
+`REV_0217` walkthrough on one adapter has yet to be recorded.
 
 ## Reference documents
 
