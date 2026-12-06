@@ -16,10 +16,13 @@ flash, licensing. Everything below is the short form.
 kernel `gs_usb` driver on Linux, WinUSB on Windows. On Linux that means a standard SocketCAN
 interface with nothing to install.
 
-Some existing units carry v1.4; earlier units and older stock may carry the original
-upstream canable2 build. **Those units work, and you can keep using them** — but the
-original upstream build has
-three limitations worth knowing about, and one of them matters on a live bus:
+After v1.5.1 is released, we will begin installing it on newly manufactured units.
+Units shipped from existing inventory at Amazon or other overseas warehouses may
+still have an earlier firmware version. To check your installed version and find
+the right update steps, see the
+[Windows firmware upgrade guide](https://github.com/dsdtech-official/can-adapters/blob/main/docs/firmware-update-sh-c31a-sh-c31g.md).
+
+The original upstream canable2 build has three limitations:
 
 - 🔴 **It reports `listen-only` support and does not honour it.** Ask it to stay silent and
   it still transmits and still acknowledges, with no error and no warning. If you need a

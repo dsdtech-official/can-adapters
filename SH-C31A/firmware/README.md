@@ -6,9 +6,11 @@
 
 **Our own gs_usb build.** We recommend **[v1.5.1](#download)** for SH-C31A and SH-C31G.
 
-**Current production SH-C31A units ship with v1.5.** Earlier units and stock already
-in distribution may carry v1.4 or the original upstream canable2 build. Check the
-USB device revision below to identify yours.
+After v1.5.1 is released, we will begin installing it on newly manufactured units.
+Units shipped from existing inventory at Amazon or other overseas warehouses may
+still have an earlier firmware version. To check your installed version and find
+the right update steps, see the
+[Windows firmware upgrade guide](https://github.com/dsdtech-official/can-adapters/blob/main/docs/firmware-update-sh-c31a-sh-c31g.md).
 
 **The following three limitations apply only to the original upstream canable2
 build, not to our v1.4 or v1.5 builds:**
