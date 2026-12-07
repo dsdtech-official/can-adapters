@@ -69,6 +69,8 @@ distinct revisions. Several earlier DSD TECH builds share `0x0200`. See the
 improves CAN FD compatibility. The Release includes BIN, DFU, HEX and
 `SHA256SUMS.txt`. The Release and filenames use `SH-C31A` for the shared build.
 
+See [What changed in v1.5.1](../../SH-C31A/firmware/README.md#what-changed-in-v151).
+
 Previous releases: [v1.5](https://github.com/dsdtech-official/can-adapters/releases/tag/SH-C31A/fw-v1.5) ·
 [v1.4](https://github.com/dsdtech-official/can-adapters/releases/tag/SH-C31A/fw-v1.4).
 

@@ -103,6 +103,13 @@ actually provides. Verify delivery with independent CAN observations or
 application-protocol replies when required. Reading and pacing help manage
 buffer pressure; they do not guarantee loss-free operation.
 
+## What changed in v1.5.1
+
+This update improves CAN FD compatibility.
+
+- Corrected how the Error State Indicator (ESI) is handled when sending and receiving CAN FD frames.
+- Corrected receive flags when Classic CAN and CAN FD frames are interleaved on the same bus.
+
 ## What changed in v1.5
 
 **① The adapter no longer drops into its bootloader on its own.**
