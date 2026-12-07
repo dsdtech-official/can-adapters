@@ -215,7 +215,7 @@ when it closes.
 ## Licence and attribution
 
 Built from **[`candleLight_fw_canable_v2_fd`](https://github.com/tymmothy/candleLight_fw_canable_v2_fd)**
-by **Tymm Zerr** (`tymmothy`) — the CAN FD fork of candleLight for STM32G4 boards. **MIT.**
+by **Tymm Zerr** (`tymmothy`), the MIT-licensed CAN FD fork of candleLight for STM32G4 boards.
 
 **Our v1.4 and v1.5 changes are published in [`source/`](source/)**: one patch against upstream, the build
 steps and a toolchain file. Built as described there, the result is byte-for-byte the `v1.5`
@@ -231,10 +231,7 @@ image in the release; leave out one build switch and the same patch gives `v1.4`
 > before building on it. It is still what we build on, and every measurement above was taken
 > on our builds of it.
 
-MIT requires the copyright and permission notice to be included **in binary distributions
-too**, so [`THIRD-PARTY-NOTICES.md`](../../THIRD-PARTY-NOTICES.md) ships with every
-firmware release. It also records two components inside that firmware which carry their own
-terms — the **STM32 HAL** (BSD-style) and the **STM32 USB library**
-(**ST Ultimate Liberty License SLA0044**, not an OSI-approved licence).
-
-**If you mirror our firmware images anywhere, carry that file with them.**
+The v1.5.1 release includes a third-party notice with the upstream MIT
+notice and the licence terms for bundled components. See the
+[v1.5.1 third-party notices](https://github.com/dsdtech-official/can-adapters/releases/download/SH-C31A/fw-v1.5.1/THIRD-PARTY-NOTICES.md).
+If you redistribute a firmware image, include the notice from that release.

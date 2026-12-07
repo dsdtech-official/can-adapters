@@ -66,6 +66,7 @@ Firmware images are attached to [Releases](../../../releases), not stored in thi
 ## Licence
 
 Hardware design files: **CERN-OHL-S-2.0** · Documentation: **CC-BY-SA-4.0** ·
-Example code: **BSD-3-Clause** · Firmware images: **MIT**. See [LICENSES/](../LICENSES/).
+Example code: **BSD-3-Clause**. See [LICENSES/](../LICENSES/) and the
+[firmware licences and attribution](firmware/#licence-and-attribution).
 
 **No warranty.** Provided AS IS.

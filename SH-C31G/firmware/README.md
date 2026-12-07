@@ -43,9 +43,10 @@ queued frames when you close the channel: v1.4 does **not** discard them. Drain 
 DSD TECH CAN FD firmware carries CAN FD and classic CAN over the same gs_usb
 interface.
 
-The measurements are on the [SH-C31A page](../../SH-C31A/firmware/): FD data rates of 1 M,
-2 M, 2.5 M, 3.4 M and 5 M all verified with 64-byte payloads, and a 75-minute bidirectional
-run at 5 Mbit/s with zero frames lost and zero bus errors.
+On SH-C31A running DSD TECH v1.4, we verified CAN FD at 1, 2, 2.5, 3.4 and
+5 Mbit/s with 64-byte payloads. A separate 75-minute bidirectional run on
+SH-C31A v1.4 at 5 Mbit/s recorded zero frame loss and zero bus errors.
+See the [SH-C31A rate table](../../SH-C31A/firmware/#can-fd-with-dsd-tech-firmware).
 
 **The SH-C31G is rated for the same data rates**, up to 5 Mbit/s. It is the same
 microcontroller running the same image, and every part in the signal path is rated for it: the
@@ -94,8 +95,8 @@ is required: → [`docs/other-firmware.md`](../../docs/other-firmware.md)
 ## Licence and attribution
 
 Built from **[`candleLight_fw_canable_v2_fd`](https://github.com/tymmothy/candleLight_fw_canable_v2_fd)**
-by **Tymm Zerr**, the CAN FD fork of candleLight for STM32G4 boards. **MIT.** The notice
-that has to travel with the binaries is
-[`THIRD-PARTY-NOTICES.md`](../../THIRD-PARTY-NOTICES.md), and it is attached to the release.
-
-**If you mirror our firmware images anywhere, carry that file with them.**
+by **Tymm Zerr**, the MIT-licensed CAN FD fork of candleLight for STM32G4 boards.
+The v1.5.1 release includes the upstream MIT notice and the licence terms for bundled
+components. See the
+[v1.5.1 third-party notices](https://github.com/dsdtech-official/can-adapters/releases/download/SH-C31A/fw-v1.5.1/THIRD-PARTY-NOTICES.md).
+If you redistribute a firmware image, include the notice from that release.

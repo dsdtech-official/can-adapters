@@ -81,7 +81,7 @@ carries an `SPDX-License-Identifier`, and the full texts are in [`LICENSES/`](LI
 | Documentation, manuals, datasheets (except original laboratory PDFs) | CC-BY-SA-4.0 |
 | Original laboratory attestations | [Original document terms](LICENSES/LicenseRef-Original-Compliance-Terms.txt); no additional open licence granted |
 | Example code | BSD-3-Clause |
-| Firmware images we publish | MIT (candleLight_fw, © 2016 Hubert Denkmair) |
+| Firmware images we publish | See the third-party notices attached to each [Release](../../releases) |
 
 Our boards descend from the **CANable** family and share their microcontroller and basic
 architecture with **candleLight** by Hubert Denkmair (**CERN-OHL-1.2**). Full attribution,
