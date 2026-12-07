@@ -36,10 +36,12 @@ Use [Flashing](#flashing) to select the steps for the firmware already on your
 adapter. The original upstream build and v1.4 also differ in what happens to
 queued frames when you close the channel: v1.4 does **not** discard them. Drain before you close.
 
-## CAN FD works out of the box
+<a id="can-fd-works-out-of-the-box"></a>
 
-**No reflashing, no second firmware, no serial port.** CAN FD runs over the same gs_usb
-interface as classic CAN.
+## CAN FD with DSD TECH firmware
+
+DSD TECH CAN FD firmware carries CAN FD and classic CAN over the same gs_usb
+interface.
 
 The measurements are on the [SH-C31A page](../../SH-C31A/firmware/): FD data rates of 1 M,
 2 M, 2.5 M, 3.4 M and 5 M all verified with 64-byte payloads, and a 75-minute bidirectional
@@ -56,8 +58,8 @@ SH-C31G itself is CAN FD with the isolation in circuit, including an extended so
 publish a sweep taken on this board when we have one.
 
 **To check which build you have**, inspect the USB product string and device revision —
-Device Manager on Windows, or `lsusb -v` on Linux. DSD TECH v1.4, v1.5 and v1.5.1
-report **`SH-C31x`** by **`DSD TECH`**. Match the revision against the
+Device Manager on Windows, or `lsusb -v` on Linux. DSD TECH v1.5 and v1.5.1 have
+distinct revisions. Several earlier DSD TECH builds share `0x0200`. See the
 [version table on the SH-C31A firmware page](../../SH-C31A/firmware/#which-firmware-do-i-have).
 
 ## Download
@@ -83,7 +85,7 @@ is required: → [`docs/other-firmware.md`](../../docs/other-firmware.md)
 
 - **Already running v1.5:** Follow the
   [Windows steps to upgrade to v1.5.1](../../docs/firmware-update-sh-c31a-sh-c31g.md#upgrade-from-v15-to-v151).
-- **Running v1.4 or the original upstream build:** Follow the
+- **Running earlier DSD TECH firmware or the confirmed original upstream build:** Follow the
   [Windows upgrade guide](../../docs/firmware-update-sh-c31a-sh-c31g.md) to install v1.5,
   then follow the v1.5.1 steps.
 

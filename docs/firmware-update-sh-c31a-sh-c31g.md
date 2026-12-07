@@ -5,7 +5,7 @@
 This guide covers **SH-C31A and SH-C31G** over USB with **dfu-util 0.11**.
 Both models use the same firmware files, whose names start with `SH-C31A`.
 
-- **Original upstream canable2 build or DSD TECH v1.4:** Start at
+- **Confirmed original upstream canable2 build or earlier DSD TECH firmware:** Start at
   [step 1](#1-check-your-computer-and-your-current-firmware) and follow steps 1–7 to install **v1.5**.
 - **DSD TECH v1.5:** Follow [Upgrade from v1.5 to v1.5.1](#upgrade-from-v15-to-v151).
 
@@ -62,14 +62,14 @@ See [Microsoft's explanation of Windows on Arm emulation](https://learn.microsof
 |---|---|---|
 | `VID_1D50&PID_606F`, DSD TECH / `SH-C31x`, `REV_0217` | Our v1.5.1 | Already running v1.5.1 |
 | `VID_1D50&PID_606F`, DSD TECH / `SH-C31x`, `REV_0215` | Our v1.5 | [Upgrade from v1.5 to v1.5.1](#upgrade-from-v15-to-v151) |
-| `VID_1D50&PID_606F`, DSD TECH / `SH-C31x`, `REV_0200` | Our v1.4 | Use step 5A |
+| `VID_1D50&PID_606F`, `DSD TECH`, `REV_0200` | Earlier DSD TECH firmware. v1.0–v1.4 share this revision. | Confirm the adapter model, then use the old-firmware path in steps 1–7 |
 | Confirmed original upstream firmware | Older supported starting point | Use step 5A |
 | `VID_0483&PID_DF11` | STM32 ROM bootloader / DFU mode | Application version cannot be identified in this mode; see troubleshooting |
 | COM port, a different firmware, or uncertain identification | Outside the identified starting paths | Stop and request identification help |
 
-The IDs distinguish running firmware from the ROM bootloader. They do not
-identify the physical model by themselves. Do not assume that every unfamiliar
-USB name or revision is the original upstream firmware.
+The IDs distinguish running firmware from the ROM bootloader. Confirm the
+physical model separately. An unfamiliar USB name or revision requires
+identification before using these steps.
 
 ## 2. Download and prepare dfu-util
 
@@ -154,7 +154,7 @@ before-binding screen. Use the dedicated ARM64 images in section 5C.
 **On v1.5 this switch setting alone is insufficient:** first unlock while the
 firmware is running, then disconnect USB, move the lever and reconnect as in
 the [v1.5.1 upgrade section](#upgrade-from-v15-to-v151).
-From v1.4 or the confirmed original upstream build, follow step 5A.
+From earlier DSD TECH firmware or the confirmed original upstream build, follow step 5A.
 The photograph's “Move down” note does not remove the unlock requirement.
 
 ### SH-C31G: DFU switch position
@@ -178,11 +178,13 @@ up after writing, before reconnecting USB for normal operation.
 
 ## 5. Enter DFU mode
 
-**Main path: our v1.4 or a confirmed original upstream build → v1.5.**
+**Main path: earlier DSD TECH firmware or a confirmed original upstream build → v1.5.**
 If step 1 identified v1.5, use the
 [v1.5.1 upgrade section](#upgrade-from-v15-to-v151) instead of step 5A.
 
-### 5A. Starting from our v1.4 or a confirmed original upstream build
+<a id="5a-starting-from-our-v14-or-a-confirmed-original-upstream-build"></a>
+
+### 5A. Starting from earlier DSD TECH firmware or a confirmed original upstream build
 
 1. Close CAN applications and disconnect USB.
 2. Move BOOT to the DFU position.
@@ -385,6 +387,9 @@ the CAN channel closed. Future updates from v1.5 require the unlock step again.
 If the adapter stays in DFU after the switch is returned and USB is reconnected,
 stop and request help. Do not add undocumented `leave`, erase, protection or
 Option Bytes commands to make it boot.
+
+Once the adapter reports `REV_0215`, follow the [v1.5.1 upgrade steps](#upgrade-from-v15-to-v151)
+to install the current recommended release.
 
 ## Upgrade from v1.5 to v1.5.1
 

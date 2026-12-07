@@ -17,7 +17,7 @@ lineage and attribution: [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md).
 |---|---|
 | MCU | **STM32G431** — 170 MHz Cortex-M4F, FDCAN. Both the **C8T6** (64 KB flash) and the **CBT6** (128 KB) are fitted in production; the firmware is the same either way |
 | Transceiver | SIT1051T |
-| **CAN FD** | ✅ **Working out of the box.** Measured to **5 Mbit/s** data rate — see [`firmware/`](firmware/) |
+| **CAN FD** | Supported with DSD TECH CAN FD firmware. Measured to **5 Mbit/s** data rate — see [`firmware/`](firmware/) |
 | Classic CAN | CAN 2.0A and 2.0B |
 | Isolation | **None** |
 | Clock | No external crystal — the MCU runs from its internal oscillator |

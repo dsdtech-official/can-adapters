@@ -7,8 +7,8 @@ Everything here runs on the firmware the adapter already has. Nothing to reflash
 | File | Platform | For |
 |---|---|---|
 | [`linux-socketcan.md`](linux-socketcan.md) | Linux | both firmwares · **the only route here that carries CAN FD** |
-| [`python-gsusb.py`](python-gsusb.py) | Windows | the firmware a **new** adapter ships with · classic CAN |
-| [`python-gsusb-legacy.py`](python-gsusb-legacy.py) | Windows | adapters made **before September 2026** · classic CAN |
+| [`python-gsusb.py`](python-gsusb.py) | Windows | DSD TECH `SH-C31x` firmware with revision `0200`, `0215` or `0217` · classic CAN |
+| [`python-gsusb-legacy.py`](python-gsusb-legacy.py) | Windows | original upstream firmware · classic CAN |
 
 ---
 
@@ -20,10 +20,11 @@ Everything here runs on the firmware the adapter already has. Nothing to reflash
 lsusb -v -d 1d50:606f | grep -E 'iProduct|bcdDevice'
 ```
 
-| It says | You want |
+| USB product and device revision | Example |
 |---|---|
-| **`SH-C31x`** | [`python-gsusb.py`](python-gsusb.py) |
-| **`canable2 gs_usb`** | [`python-gsusb-legacy.py`](python-gsusb-legacy.py) |
+| `SH-C31x` / `0200` (earlier DSD TECH builds) | [`python-gsusb.py`](python-gsusb.py) |
+| `SH-C31x` / `0215` (v1.5) or `0217` (v1.5.1) | [`python-gsusb.py`](python-gsusb.py) |
+| `canable2 gs_usb` / `0000` (original upstream build) | [`python-gsusb-legacy.py`](python-gsusb-legacy.py) |
 
 **You do not have to get this right first.** Either script checks before it opens anything,
 and if you picked the wrong one it says so and stops.
@@ -45,23 +46,24 @@ Check the [recommended firmware and downloads](../firmware/#download), then foll
 **What you gain:** `listen-only` that actually silences the adapter, echoes you can trust,
 and **CAN FD to 5 Mbit/s** — which the older build does not offer at all.
 
-**What changes in the other direction**, so you are not surprised: the current firmware
-does **not** discard queued frames when you close the channel, so drain before you close.
-If your software matches the USB revision, check the version shown in your device's hardware ID.
+**Queued transmissions depend on the firmware version.** Drain pending traffic before
+closing or changing buses. v1.4 can retain queued frames and send them after reopening.
+v1.5 and v1.5.1 clear the transmit queue on `MODE_RESET`. An echo already handed to USB
+can still arrive after reopening.
 
 ---
 
 ## What is different
 
-| | **older** (`canable2 gs_usb`) | **current** (`SH-C31x`) |
+| | **original upstream** (`canable2 gs_usb`) | **DSD TECH** (`SH-C31x`) |
 |---|---|---|
 | **`listen-only` / `loopback`** | 🔴🔴 **reported but NOT honoured** — transmits and acknowledges anyway | ✅ honoured, verified against a witness node |
 | **Echo frames** | 🔴 **not trustworthy** — measured: ten frames pushed while the channel was closed produced **ten echoes and zero frames on the wire** | ✅ trustworthy |
 | **CAN FD** | ✗ **not reported** → the kernel refuses `fd on` outright | ✅ **to 5 Mbit/s** |
-| Closing and reopening the channel | discards queued frames | 🔴 **does not** — leftovers go out after the next open. **Drain before you close** |
+| Closing and reopening the channel | Discards queued frames | v1.4 can retain frames. v1.5 and v1.5.1 clear the transmit queue on `MODE_RESET`. |
 | RX LED | 🔴 never lights (it drives a pin not connected on this board) | ✅ blinks |
 | Bulk endpoint | 32 bytes | **64 bytes** |
-| Frames in flight | 30 *(inherited from the current firmware, which shares the same single receive buffer structure — **not measured on this one**)* | **30** (measured) |
+| Frames in flight | 30 *(inferred from v1.4's buffer structure)* | **30** (measured on v1.4) |
 | CAN clock | 170 MHz | 170 MHz — ⚠️ **identical, useless for telling them apart** |
 
 > ⚠️ **`VID:PID 1d50:606f` is not unique to this product.** It is the shared candleLight
@@ -70,8 +72,7 @@ If your software matches the USB revision, check the version shown in your devic
 > both plugged in. Match on the **product string**.
 
 <!-- AI-NOTE: MACHINE-READABLE FIRMWARE IDENTIFICATION TABLE -- BEGIN
-     This directory's single authoritative table. The two .py files each target ONE
-     row and say so; do not reconstruct this table from them.
+     Device identification and version-specific behavior for the examples.
 
      R0 POLARITY: every boolean stated in these files reads True = the benign side.
         False is always the case you have to handle. No field means "broken" when
@@ -84,34 +85,34 @@ If your software matches the USB revision, check the version shown in your devic
      R3 The identity is the pair (bcdDevice, product). Compare product case-sensitively.
         bcdDevice is a valid key only for firmware WE build. Third-party firmware
         stamps its build version there and it moves on every release.
-     R4 Read bit-timing limits and capabilities from the device. Do not hard-code a
-        rate table keyed on the model name. Both firmwares here report the SAME CAN
-        clock (170 MHz) and the same limits, so the clock cannot separate them.
+     R4 Read bit-timing limits and capabilities from the device. The original
+        upstream build and DSD TECH firmware share a 170 MHz CAN clock.
      R5 "The device reports the capability" is NOT "the capability works". The older
         firmware reports listen-only and loopback and honours NEITHER. Treat the
         _honoured values below as the authority, never the capability word.
-     R6 "The device accepted the setting" is NOT "the device is running with it".
-        Setting a bit timing returns success on every firmware in this table, and on
-        the other product's firmwares too, whatever you ask for. A rejected timing
-        has no path back to the host. Only a frame that actually passes proves the
-        rate: measured, a refused timing leaves the PREVIOUS one in force.
+     R6 An accepted timing request does not confirm the configured rate. Read
+        back the rate and verify communication on the bus.
 
      | bcdDevice | product          | manufacturer | firmware | file
-     | 0200      | SH-C31x          | DSD TECH     | current  | python-gsusb.py
-     | 0000      | canable2 gs_usb  | canable.io   | older    | python-gsusb-legacy.py
+     | 0200      | SH-C31x          | DSD TECH     | earlier DSD TECH builds | python-gsusb.py
+     | 0215      | SH-C31x          | DSD TECH     | v1.5                   | python-gsusb.py
+     | 0217      | SH-C31x          | DSD TECH     | v1.5.1                 | python-gsusb.py
+     | 0000      | canable2 gs_usb  | canable.io   | original upstream      | python-gsusb-legacy.py
      | 0000      | candleLight USB to CAN adapter | bytewerk   | NOT THIS PRODUCT -- SH-C30A
      | 0100      | SH-C30x (or sh-C30x)          | DSD TECH   | NOT THIS PRODUCT -- SH-C30A
 
-     current: listen_only_honoured=True, loopback_honoured=True,
+     v1.4:    listen_only_honoured=True, loopback_honoured=True,
               echo_is_trustworthy=True, close_reopen_flushes_tx=False,
               supports_can_fd=True, bulk_endpoint_bytes=64,
               max_frames_in_flight=30 (measured), capability_word=0x000005FB
-     older:   listen_only_honoured=False, loopback_honoured=False,
+     v1.5 and v1.5.1: close_reopen_flushes_tx=True on MODE_RESET;
+              an echo already queued for USB can still arrive.
+     upstream: listen_only_honoured=False, loopback_honoured=False,
               echo_is_trustworthy=False, close_reopen_flushes_tx=True,
               supports_can_fd=False, bulk_endpoint_bytes=32,
               max_frames_in_flight=30 (inherited, NOT measured),
               capability_word=0x000000F3
-     both:    fclk_can_hz=170000000, min_usable_bitrate=5000
+     fclk_can_hz=170000000. Read bit timing and capabilities from the device.
 -->
 <!-- AI-NOTE: MACHINE-READABLE FIRMWARE IDENTIFICATION TABLE -- END -->
 
@@ -134,8 +135,8 @@ Reference for the interface's own arguments:
 
 ## CAN FD
 
-**CAN FD works on the firmware this adapter ships with** — no reflashing, no second
-firmware, no serial port. Rated to **5 Mbit/s**, the transceiver's ceiling.
+**DSD TECH CAN FD firmware** supports CAN FD alongside classic CAN. The adapter
+is rated to **5 Mbit/s** for CAN FD, the transceiver's ceiling.
 [`../firmware/`](../firmware/) has the full rate table.
 
 > **On provenance:** the per-rate sweep was run on an **SH-C31A** — same microcontroller,
@@ -146,7 +147,7 @@ firmware, no serial port. Rated to **5 Mbit/s**, the transceiver's ceiling.
 > 5 Mbit/s. We will publish a sweep taken on this board when we have one.
 *(On the older firmware there is no CAN FD at all — the kernel refuses `fd on`.)*
 
-**Use Linux for it.** We have exercised CAN FD over SocketCAN, and only there.
+**For CAN FD in these examples, use SocketCAN on Linux.**
 
 > 🔴 **Read the rate back after you set it.** `ip link set ... up` exits `0` even when the
 > divisors could not reach the rate you asked for — a 4 Mbit/s request lands on

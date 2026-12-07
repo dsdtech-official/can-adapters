@@ -12,8 +12,7 @@ still have an earlier firmware version. To check your installed version and find
 the right update steps, see the
 [Windows firmware upgrade guide](https://github.com/dsdtech-official/can-adapters/blob/main/docs/firmware-update-sh-c31a-sh-c31g.md).
 
-**The following three limitations apply only to the original upstream canable2
-build, not to our v1.4 or v1.5 builds:**
+**The original upstream canable2 build has three limitations:**
 
 - 🔴 **It reports `listen-only` support and does not honour it.** Ask it to stay silent and
   it still transmits and still acknowledges, with no error and no warning. If you need a
@@ -30,10 +29,12 @@ The adapter presents itself as a raw USB device: the kernel `gs_usb` driver on L
 WinUSB on Windows. On Linux that means a standard SocketCAN interface with nothing to
 install.
 
-## CAN FD works out of the box
+<a id="can-fd-works-out-of-the-box"></a>
 
-**No reflashing, no second firmware, no serial port.** CAN FD runs over the same gs_usb
-interface as classic CAN.
+## CAN FD with DSD TECH firmware
+
+DSD TECH CAN FD firmware carries CAN FD and classic CAN over the same gs_usb
+interface.
 
 These are measurements on this board, not figures from a datasheet:
 
@@ -145,10 +146,11 @@ Look at the name the adapter reports over USB: Device Manager on Windows, under
 |---|---|
 | **v1.5.1** | **`SH-C31x`**, made by **`DSD TECH`**, device revision **`0x0217`** — Windows shows `REV_0217` in the hardware ID |
 | **v1.5** | **`SH-C31x`**, made by **`DSD TECH`**, device revision **`0x0215`** — Windows shows `REV_0215` in the hardware ID |
-| **v1.4** | **`SH-C31x`**, made by **`DSD TECH`**, device revision `0x0200` |
+| **Earlier DSD TECH firmware** | Device revision `0x0200` is shared by v1.0–v1.4. Versions v1.2–v1.4 report **`SH-C31x`**. |
 
-The device revision is `bcdDevice` in the USB descriptor (`lsusb -v` on Linux). The values
-above identify the listed builds. After updating, Windows may set up the adapter again.
+The device revision is `bcdDevice` in the USB descriptor (`lsusb -v` on Linux).
+For `0x0200`, confirm the adapter model and firmware history when you need the
+exact installed version. After updating, Windows may set up the adapter again.
 
 ## Download
 
@@ -179,7 +181,6 @@ is required: → [`docs/other-firmware.md`](../../docs/other-firmware.md)
 
 Already running **v1.5**? Follow the
 [Windows steps to upgrade to v1.5.1](../../docs/firmware-update-sh-c31a-sh-c31g.md#upgrade-from-v15-to-v151).
-The steps below cover installing **v1.5**.
 
 **First firmware update?** Follow the illustrated
 [Windows upgrade guide for SH-C31A and SH-C31G](../../docs/firmware-update-sh-c31a-sh-c31g.md)
@@ -190,7 +191,9 @@ Over USB DFU, to the STM32 system bootloader (`0483:DF11`). A USB cable and
 
 > Reflashing is not required for normal use.
 
-**Starting from `v1.5`:**
+**Reinstalling v1.5 on an adapter already running v1.5:**
+
+First [download and verify the v1.5 BIN](../../docs/firmware-update-sh-c31a-sh-c31g.md#3-download-the-firmware-and-check-the-file).
 
 1. Unlock the bootloader: `dfu-util -e -d 1d50:606f`. It returns at once — that is normal.
 2. Unplug, set the BOOT switch, plug back in. The adapter appears as `0483:DF11`.
@@ -198,11 +201,9 @@ Over USB DFU, to the STM32 system bootloader (`0483:DF11`). A USB cable and
 4. Set the switch back and replug. The new firmware locks the pin again about two seconds
    after it starts.
 
-The unlock lasts **one power cycle**: power the adapter up normally instead, and it locks
-again. If flashing fails half-way, the switch still works, because the unlock happened before
-the bootloader started — recover the usual way.
-
-**From `v1.4` or older:** skip step 1.
+The unlock lasts for the next power-up. Powering up in the normal position
+requires a fresh unlock before trying DFU again. If the write fails, keep the
+command output and follow the [guide's troubleshooting steps](../../docs/firmware-update-sh-c31a-sh-c31g.md#if-something-does-not-match).
 
 Host software can do step 1 without `dfu-util`: vendor request 24 (`bmRequestType 0x41`,
 12 bytes little-endian `u16 operation, u16 pin, u32 0, u32 0`, `pin = 1`, `operation = 6`
@@ -216,7 +217,7 @@ when it closes.
 Built from **[`candleLight_fw_canable_v2_fd`](https://github.com/tymmothy/candleLight_fw_canable_v2_fd)**
 by **Tymm Zerr** (`tymmothy`) — the CAN FD fork of candleLight for STM32G4 boards. **MIT.**
 
-**Our changes are published in [`source/`](source/)**: one patch against upstream, the build
+**Our v1.4 and v1.5 changes are published in [`source/`](source/)**: one patch against upstream, the build
 steps and a toolchain file. Built as described there, the result is byte-for-byte the `v1.5`
 image in the release; leave out one build switch and the same patch gives `v1.4`.
 

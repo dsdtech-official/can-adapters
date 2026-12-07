@@ -5,15 +5,15 @@
 
 THIS FILE IS FOR THE ORIGINAL canable2 FIRMWARE.
     It reports itself over USB as product "canable2 gs_usb", made by
-    "canable.io". Adapters made before September 2026 carry it, and so does
-    older stock still moving through distribution.
+    "canable.io", with device revision 0x0000. Some older stock still runs
+    this firmware.
 
     Those units are not faulty and they keep working. But three of their
     behaviours will mislead host software, and the first one is a safety
     problem on a live bus. Read them before you use this.
 
-    A new adapter reports "SH-C31x" instead and should use python-gsusb.py.
-    You do not have to work this out first: the script checks and tells you.
+    For supported DSD TECH "SH-C31x" revisions, use python-gsusb.py.
+    This script checks the USB identity before opening the adapter.
 
 *** SAFETY: THIS FIRMWARE REPORTS listen-only AND DOES NOT HONOUR IT ***
     It reports listen-only and loopback support. It honours NEITHER. Ask it
@@ -23,8 +23,8 @@ THIS FILE IS FOR THE ORIGINAL canable2 FIRMWARE.
     On a vehicle, or on a customer's machine, that means you believe you are
     a passive observer while you are actually interfering with the bus.
 
-    If you need a guaranteed silent node, use an adapter running the current
-    firmware, or prove silence with a witness node on a bus you own.
+    If you need a guaranteed silent node, use an adapter with working
+    listen-only support and verify silence on a bus you own.
 
     An RX LED that never lights while traffic is clearly arriving is a strong
     hint you are holding this firmware.
@@ -38,7 +38,7 @@ AN ECHO IS NOT PROOF EITHER
 NO CAN FD ON THIS FIRMWARE
     It does not report the capability, so the Linux kernel refuses to open FD
     outright. That is not a configuration problem and no flag works around it.
-    CAN FD needs the current firmware -- see ../firmware/.
+    For DSD TECH CAN FD firmware, see ../firmware/.
 
 ON LINUX, DO NOT USE THIS FILE.
     The kernel's gs_usb driver claims the adapter and gives you an ordinary
@@ -78,8 +78,9 @@ THE ONE THING THAT COSTS PEOPLE DAYS
     firmware do not infer it from an echo either.
 
 TWO SMALLER THINGS
-    * Closing the channel DOES discard queued frames here. The current
-      firmware does not, so that is one to re-check if you port code over.
+    * Closing the channel discards queued frames on the original upstream
+      firmware. For the DSD TECH firmware's version-specific behavior, see
+      README.md.
     * Setting a bit timing always reports success, even one the device will
       not use -- it stays on the previous one and says nothing. Every firmware
       across both our products does this; only a frame that actually passes
@@ -91,7 +92,7 @@ TWO SMALLER THINGS
 # reading any of it are in README.md in this directory. Do not generalise
 # anything here to the other firmware, or to our other product SH-C30A.
 # The frames-in-flight ceiling of 30 quoted for this firmware is INHERITED
-# from the current one, which shares the same single receive buffer structure.
+# from the v1.4 measurements, which used the same single receive buffer structure.
 # It has NOT been measured on this firmware.
 """
 
@@ -119,7 +120,11 @@ THIS_FIRMWARE = (0x0000, "canable2 gs_usb")
 # Everything else that answers to the same VID:PID, and where to go instead.
 ELSEWHERE = {
     (0x0200, "SH-C31x"):
-        "the firmware a new SH-C31A ships with -- use python-gsusb.py",
+        "earlier DSD TECH SH-C31x firmware -- use python-gsusb.py",
+    (0x0215, "SH-C31x"):
+        "DSD TECH v1.5 -- use python-gsusb.py",
+    (0x0217, "SH-C31x"):
+        "DSD TECH v1.5.1 -- use python-gsusb.py",
     (0x0000, "candleLight USB to CAN adapter"):
         "an SH-C30A, not an SH-C31A -- use that product's own examples",
     (0x0100, "SH-C30x"):
@@ -246,9 +251,6 @@ def main() -> int:
         print("  (ERROR_PASSIVE usually means nothing acknowledged the frame,")
         print("   or the bit rate does not match the rest of the bus)")
     finally:
-        # This firmware discards queued frames on close. The current one does
-        # not -- check that if you port this code across.
-        #
         # close_bus(), not bus.shutdown() -- see its docstring.
         close_bus(bus)
     return 0

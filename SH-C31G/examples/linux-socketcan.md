@@ -47,8 +47,10 @@ done
 
 | `bcdDevice` | `product` | This is |
 |---|---|---|
-| `0200` | `SH-C31x` | the firmware a **new** adapter ships with |
-| `0000` | `canable2 gs_usb` | an adapter made **before September 2026** |
+| `0200` | `SH-C31x` | earlier DSD TECH firmware, a shared revision |
+| `0215` | `SH-C31x` | DSD TECH v1.5 |
+| `0217` | `SH-C31x` | DSD TECH v1.5.1 |
+| `0000` | `canable2 gs_usb` | original upstream firmware |
 | `0000` · `0100` | `candleLight USB to CAN adapter` · `SH-C30x` | ⚠️ **not this product** — that is an SH-C30A |
 
 📖 **The full table, what differs between the two, and the rules for reading any of
@@ -57,17 +59,16 @@ it are in [`README.md`](README.md)** — one place, so there is only one to keep
 > 🔴🔴 **If you have the older one, read this twice.**
 > `ip link set can0 up type can bitrate 500000 listen-only on` **succeeds and does not
 > make the adapter silent.** It transmits and acknowledges anyway — no error, no warning.
-> If you need a guaranteed silent node, use an adapter on the current firmware, or verify
-> with a witness node on a bus you own. **It also has no CAN FD**, so the kernel refuses
+> If you need a guaranteed silent node, choose firmware with working listen-only
+> support and verify silence on a bus you own. **It also has no CAN FD**, so the kernel refuses
 > `fd on` outright, and **an echo is not proof of transmission on it**.
 >
 > **An RX LED that never lights while traffic is clearly arriving is a strong hint.**
 
-> 🔴 **And if you have the current one:** closing the channel does **not** discard
-> queued frames. `ip link set can0 down` with frames still queued, then up again, and they
-> go out — into whatever bus you are attached to by then. **Drain before you take the
-> interface down.** The older firmware discards them instead. ⛔ **Do not carry a
-> workaround for one over to the other.**
+> **Check the firmware before bringing the interface down.** v1.4 can keep
+> queued frames and send them after the next open. v1.5 and v1.5.1 clear the
+> transmit queue on `MODE_RESET`. An echo already handed to USB can still
+> arrive after reopening. Drain pending traffic before switching buses.
 
 
 ## Classic CAN
@@ -93,7 +94,7 @@ both ends and nowhere else → [`docs/termination.md`](../../docs/termination.md
 >
 > 🔴 **On the older firmware, an echo is not proof either** — see [`README.md`](README.md).
 
-Measured on the current firmware **on an SH-C31A** — same image, no isolation in
+Measured on v1.4 **on an SH-C31A** — same image, no isolation in
 the signal path (see the provenance note under CAN FD) — each rate read back and each
 frame verified:
 
@@ -107,9 +108,8 @@ frame verified:
 
 ## CAN FD
 
-🔴 **Current firmware only.** On the older one the kernel refuses `fd on`, because it does not report
-the capability. That is not a configuration problem and there is no flag that works
-around it.
+**Use DSD TECH CAN FD firmware.** The original upstream build does not report
+CAN FD capability, so the kernel refuses `fd on`.
 
 Two rates: the **nominal** rate carries the arbitration field, the **data** rate carries
 the payload once the bus has been won.
@@ -119,10 +119,8 @@ sudo ip link set can0 down
 sudo ip link set can0 up type can bitrate 500000 dbitrate 2000000 fd on
 ```
 
-> 🔴 **That `down` then `up` is exactly the sequence the firmware table warns about.**
-> On the current firmware, frames still queued when you take the interface down are **not discarded** —
-> they go out after you bring it back up, at the new bit rate. Drain the interface before
-> reconfiguring it.
+> Drain the interface before reconfiguring it. See the
+> [version-specific behavior when closing](#identify-the-firmware).
 
 Send a 64-byte frame with bit rate switching — `##` marks an FD frame, and the digit after
 it is the flag field, where `1` is BRS:
@@ -145,7 +143,7 @@ cansend can0 123##1112233445566778899AABBCCDDEEFF00112233445566778899AABBCCDDEEF
 > produce exactly 800 k either. If you must share a bus with a node that is at *exactly*
 > 800 k, check the read-back on both ends before you trust it.
 
-Measured on the current firmware **on an SH-C31A**, each rate read back and verified
+Measured on v1.4 **on an SH-C31A**, each rate read back and verified
 byte for byte over 64-byte payloads:
 
 | Data rate | |
@@ -215,7 +213,7 @@ a third of its frames, and BRS FD stops entirely.**
 
 The adapter holds a fixed pool of frame objects. Push more unacknowledged frames at it
 than the pool holds and the extra ones are **dropped silently** — no overflow bit, no
-error frame, no error counter. Measured ceiling on the current firmware: **30 frames in
+error frame, no error counter. Measured ceiling on v1.4: **30 frames in
 flight**. A host that keeps more than that outstanding will lose frames and will not be
 told.
 
@@ -225,7 +223,7 @@ told.
 sudo ip link set can0 down
 ```
 
-🔴 **On the current firmware, drain first** — see the note under [Identify the firmware](#identify-the-firmware).
+Drain pending traffic first. See the [firmware-specific close behavior](#identify-the-firmware).
 
 ---
 

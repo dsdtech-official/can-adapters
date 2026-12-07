@@ -3,23 +3,16 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """Read and send classic CAN frames on a DSD TECH SH-C31A from Python, on Windows.
 
-THIS FILE IS FOR THE FIRMWARE A NEW ADAPTER SHIPS WITH.
-    It reports itself over USB as product "SH-C31x", made by "DSD TECH".
-    If you bought the adapter recently, this is the one you have.
-
-    Adapters made before September 2026 carry the original upstream canable2
-    firmware instead, which reports "canable2 gs_usb". That one behaves
-    differently in ways that will mislead host software -- one of them is a
-    safety problem on a live bus -- so it gets its own file:
-    python-gsusb-legacy.py
-
-    You do not have to work out which one you have before running this. The
-    script checks, and if it finds the older firmware it tells you and stops.
-    README.md also shows you how to check by hand.
+SUPPORTED DSD TECH FIRMWARE
+    The USB product string must be "SH-C31x". This example accepts device
+    revision 0x0200 (earlier DSD TECH builds), 0x0215 (v1.5), or 0x0217 (v1.5.1).
+    Check the USB identity rather than the purchase date. For the original
+    upstream "canable2 gs_usb" build, see python-gsusb-legacy.py and its
+    listen-only warning. README.md shows how to check which build is installed.
 
 CAN FD IS NOT ON THIS ROUTE
-    This firmware does CAN FD and does it well, rated to 5 Mbit/s -- the
-    transceiver's ceiling. But we have only exercised FD over SocketCAN.
+    DSD TECH CAN FD firmware is rated to 5 Mbit/s -- the transceiver's
+    ceiling. This Windows example carries classic CAN only.
     For CAN FD, use Linux: see linux-socketcan.md.
 
 ON LINUX, DO NOT USE THIS FILE AT ALL.
@@ -47,12 +40,11 @@ ONLY TWO BIT RATES OPEN HERE, AND THAT IS python-can, NOT THE ADAPTER
     Do NOT carry that list to our SH-C30A: its 48 MHz clock opens eight rates
     including 800 k, which cannot open here.
 
-DRAIN BEFORE YOU CLOSE
-    On this firmware, closing the channel does NOT discard frames still queued
-    for transmission. They go out after you open it again -- possibly minutes
-    later, into whatever bus you are attached to by then. The older firmware
-    discards them instead, so this is one to re-check if you port code between
-    the two.
+QUEUED FRAMES ON CLOSE
+    v1.4 can retain frames and send them after the next open. Drain pending
+    traffic before closing or moving to another bus. v1.5 and v1.5.1 clear
+    the transmit queue on MODE_RESET. An echo already handed to USB can still
+    arrive after reopening.
 
 THE ONE THING THAT COSTS PEOPLE DAYS
     bus.send() returning is NOT proof the frame reached the bus. It hands the
@@ -73,10 +65,8 @@ THERE IS A LIMIT ON FRAMES IN FLIGHT: 30
     with no overflow bit and no error frame at all. Measured on this firmware.
     This example sends one frame so it cannot hit it; any bulk sender must.
 
-# AI-NOTE: This file targets ONE firmware of ONE product. The full
-# identification table, the other firmware's row, and the R0..R6 rules for
-# reading any of it are in README.md in this directory. Do not generalise
-# anything here to the other firmware, or to our other product SH-C30A.
+See README.md for the firmware identification table and the differences
+between builds.
 """
 
 import os
@@ -98,7 +88,11 @@ import usb.util   # noqa: E402
 VID, PID = 0x1D50, 0x606F       # shared candleLight ID -- NOT unique to us
 
 # What this file targets, as reported over USB.
-THIS_FIRMWARE = (0x0200, "SH-C31x")
+SUPPORTED_FIRMWARE = {
+    (0x0200, "SH-C31x"),  # earlier DSD TECH builds using this product string
+    (0x0215, "SH-C31x"),  # v1.5
+    (0x0217, "SH-C31x"),  # v1.5.1
+}
 
 # Everything else that answers to the same VID:PID, and where to go instead.
 ELSEWHERE = {
@@ -138,7 +132,7 @@ def find_adapter():
     for dev in usb.core.find(find_all=True, idVendor=VID, idProduct=PID):
         try:
             key = (int(dev.bcdDevice), _string(dev, dev.iProduct))
-            if key == THIS_FIRMWARE:
+            if key in SUPPORTED_FIRMWARE:
                 if match is None:
                     match = (dev.bus, dev.address)
             else:
@@ -225,11 +219,8 @@ def main() -> int:
         print("  (ERROR_PASSIVE usually means nothing acknowledged the frame,")
         print("   or the bit rate does not match the rest of the bus)")
     finally:
-        # DRAIN BEFORE YOU CLOSE, see the module docstring. On this firmware
-        # anything still queued when you close is transmitted after the next
-        # open, not discarded. This example sends one frame, so in practice the
-        # queue is empty here -- a program that sends in bulk has to check.
-        #
+        # Bulk senders should account for the firmware's close behavior.
+        # See QUEUED FRAMES ON CLOSE in the module docstring.
         # close_bus(), not bus.shutdown() -- see its docstring.
         close_bus(bus)
     return 0
